@@ -10,4 +10,7 @@ data/*.db-shm
 .DS_Store
 coverage
 .netlify
-
+.env.*
+!.env.example
+build/
+.next/
