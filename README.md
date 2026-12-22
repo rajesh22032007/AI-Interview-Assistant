@@ -10,7 +10,7 @@ A production-grade, responsive full-stack web application for structured intervi
 - **Tailored Question Generation (`/session/:id`)**: Generates role-, level-, and resume-context-aware questions with category, target competency, and estimated minutes. Supports regeneration (before submission) and bookmarking.
 - **Rich Text & Resilient Voice Answers**: Markdown-friendly editor with STAR cue helpers, live word count, estimated speaking time, and Web Speech API dictation with animated waveform visualizer. Automatically falls back to the text editor with a non-blocking banner if speech is unsupported, permission is denied, or recognition fails.
 - **Live AI Video Interviews**: Camera and microphone interview room with ordered questions, OpenAI Realtime WebRTC audio, live speech transcription, and local WebM recording downloads. Configure `OPENAI_API_KEY` and optionally `OPENAI_REALTIME_MODEL` on the server.
-- **Internship Board**: Searchable internship opportunities linked directly to official company career and application portals.
+- **Live Job Board**: Loads and paginates current openings from company job feeds, ranks them against seeker role, location, and skills requirements, and links directly to the employer application page. Requirements are sent only to this app's server for matching, never to employers.
 - **Mandatory Evidence-Cited & Fair Rubric Evaluation**: Scores 5 structured HR/ATS criteria (`Relevance`, `STAR Structure`, `Technical Depth`, `Clarity & Conciseness`, `Evidence/Impact`).
   - **Evidence Rule**: Every score MUST cite an exact verbatim substring quote from the submitted answer (verified programmatically before persisting).
   - **Fairness Rule**: Hard guardrails prohibit scoring or referencing protected traits (age, gender, accent, race/ethnicity, religion, disability, marital status, sexual orientation). Every `Feedback` record enforces `isProtectedTraitFree = 1`.
@@ -115,6 +115,7 @@ All endpoints except `/api/health`, `/api/auth/login`, `/api/auth/register`, and
 | `POST` | `/api/auth/logout` | Public | Clear session cookie |
 | `GET` | `/api/auth/me` | Any Auth | Return current authenticated user profile |
 | `GET` | `/api/dashboard` | Any Auth | Role-aware dashboard metrics & chart series |
+| `GET` | `/api/jobs` | `SEEKER` | Current openings from participating company career feeds |
 | `GET` | `/api/candidates` | `COACH` | List assigned candidates (`assignedCoachId = coach.id`) |
 | `GET` | `/api/rubrics` | Any Auth | List active HR/ATS rubrics & criteria |
 | `GET` | `/api/sessions` | Any Auth | Search & filter sessions (`search`, `role`, `difficulty`, `status`, `dateFrom`, `dateTo`, `minScore`, `maxScore`, `ownerId`) |

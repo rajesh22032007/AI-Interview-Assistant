@@ -12,6 +12,7 @@ import { answerRouter } from './routes/answerRoutes.js';
 import { dashboardRouter } from './routes/dashboardRoutes.js';
 import { rubricRouter } from './routes/rubricRoutes.js';
 import { liveInterviewRouter } from './routes/liveInterviewRoutes.js';
+import { jobsRouter } from './routes/jobsRoutes.js';
 
 export function createApp() {
   const app = express();
@@ -51,6 +52,7 @@ export function createApp() {
   app.use('/api', answerRouter);
   app.use('/api', dashboardRouter);
   app.use('/api/rubrics', rubricRouter);
+  app.use('/api/jobs', jobsRouter);
   app.use('/api/live/interview', liveInterviewRouter);
 
   // Unknown API route handler

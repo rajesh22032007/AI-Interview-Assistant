@@ -62,7 +62,7 @@ export function Layout({ children }: { children: ReactNode }) {
           { to: '/', label: 'Dashboard', icon: LayoutDashboard },
           { to: '/setup', label: 'New Practice', icon: Sparkles },
           { to: '/history', label: 'History', icon: History },
-          { to: '/internships', label: 'Internships', icon: Briefcase },
+          { to: '/internships', label: 'Job Board', icon: Briefcase },
         ];
 
   return (

@@ -82,9 +82,14 @@ describe('API Integration — Auth Boundaries, Validation & Full Evaluation Flow
   it('blocks unauthenticated access to protected endpoints', async () => {
     const res = await jsonRequest('/api/sessions');
     expect(res.status).toBe(401);
+    const jobs = await jsonRequest('/api/jobs');
+    expect(jobs.status).toBe(401);
   });
 
   it('enforces strict role & ownership authorization boundaries', async () => {
+    const coachJobs = await jsonRequest('/api/jobs', { token: priyaToken });
+    expect(coachJobs.status).toBe(403);
+
     // Seeker Alex cannot access unassigned seeker Jordan's session
     const alexReadsJordan = await jsonRequest('/api/sessions/sess_jordan_private', {
       token: alexToken,
