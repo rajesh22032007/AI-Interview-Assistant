@@ -31,9 +31,9 @@ interface JobListingsResponse {
   pageSize: number;
 }
 
-function loadJobProfile(defaultRole: string): JobProfile {
+function loadJobProfile(defaultRole: string, profileKey = PROFILE_KEY): JobProfile {
   try {
-    const saved = localStorage.getItem(PROFILE_KEY);
+    const saved = localStorage.getItem(profileKey);
     if (saved) {
       const profile = JSON.parse(saved) as Partial<JobProfile>;
       return {
@@ -63,8 +63,21 @@ function formatUpdatedDate(updatedAt: string): string | null {
 }
 
 export function InternshipsPage() {
+  return <CareerListingsPage listingType="internship" />;
+}
+
+export function JobsPage() {
+  return <CareerListingsPage listingType="job" />;
+}
+
+function CareerListingsPage({ listingType }: { listingType: 'job' | 'internship' }) {
   const { user } = useAuth();
-  const [profile, setProfile] = useState<JobProfile>(() => loadJobProfile(user?.headline || ''));
+  const profileKey = listingType === 'internship'
+    ? 'elevateiq_internship_profile_v1'
+    : 'elevateiq_job_profile_v1';
+  const listingLabel = listingType === 'internship' ? 'Internship' : 'Job';
+  const listingLabelLower = listingType === 'internship' ? 'internship' : 'job';
+  const [profile, setProfile] = useState<JobProfile>(() => loadJobProfile(user?.headline || '', profileKey));
   const [query, setQuery] = useState('');
   const [jobs, setJobs] = useState<Array<LiveJob & { match: JobMatch }>>([]);
   const [loading, setLoading] = useState(true);
@@ -76,11 +89,11 @@ export function InternshipsPage() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+      localStorage.setItem(profileKey, JSON.stringify(profile));
     } catch {
       // Preferences remain usable for this visit if browser storage is unavailable.
     }
-  }, [profile]);
+  }, [profile, profileKey]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -92,6 +105,7 @@ export function InternshipsPage() {
       skills: profile.skills,
       search: query,
       page: String(page),
+      listingType,
     });
     if (refreshKey > 0) params.set('refresh', '1');
 
@@ -109,7 +123,7 @@ export function InternshipsPage() {
           if (controller.signal.aborted) return;
           setJobs([]);
           setTotal(0);
-          setErrors([error instanceof ApiError ? error.message : 'Job listings could not be loaded.']);
+          setErrors([error instanceof ApiError ? error.message : `${listingLabel} listings could not be loaded.`]);
         })
         .finally(() => {
           if (!controller.signal.aborted) setLoading(false);
@@ -120,7 +134,7 @@ export function InternshipsPage() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [profile, query, page, refreshKey]);
+  }, [profile, query, page, refreshKey, listingType]);
 
   const updateProfile = (key: keyof JobProfile, value: string) => {
     setProfile((current) => ({ ...current, [key]: value }));
@@ -131,9 +145,9 @@ export function InternshipsPage() {
     <div className="space-y-5">
       <header>
         <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">Career Opportunities</p>
-        <h1 className="mt-1 font-display text-2xl font-bold text-slate-900">Live Job Board</h1>
+        <h1 className="mt-1 font-display text-2xl font-bold text-slate-900">Live {listingLabel} Board</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Browse current openings from company career feeds. Compare postings with your goals, then apply on the employer&rsquo;s official site.
+          Browse current {listingLabelLower} openings from company career feeds. Compare postings with your goals, then apply on the employer&rsquo;s official site.
         </p>
       </header>
 
@@ -143,7 +157,7 @@ export function InternshipsPage() {
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 id="job-preferences-heading" className="text-sm font-bold text-slate-900">Your job requirements</h2>
+            <h2 id="job-preferences-heading" className="text-sm font-bold text-slate-900">Your {listingLabelLower} requirements</h2>
             <p className="mt-0.5 text-xs text-slate-500">Used by this app to rank listings; these details are never sent to employers.</p>
           </div>
         </div>
@@ -191,8 +205,8 @@ export function InternshipsPage() {
               setPage(1);
             }}
             maxLength={120}
-            placeholder="Search title, company, or job description"
-            aria-label="Search current job listings"
+            placeholder={`Search title, company, or ${listingLabelLower} description`}
+            aria-label={`Search current ${listingLabelLower} listings`}
             className="w-full rounded-xl border border-slate-200 py-2.5 pl-9 pr-3 text-sm outline-none focus:border-indigo-400"
           />
         </label>
@@ -203,7 +217,7 @@ export function InternshipsPage() {
           className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
         >
           <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
-          Refresh jobs
+          Refresh {listingLabelLower}s
         </button>
       </section>
 
@@ -227,7 +241,7 @@ export function InternshipsPage() {
       </div>
 
       {loading && jobs.length === 0 ? (
-        <div className="grid gap-4 xl:grid-cols-2" aria-label="Loading jobs">
+        <div className="grid gap-4 xl:grid-cols-2" aria-label={`Loading ${listingLabelLower}s`}>
           {[0, 1, 2, 3].map((item) => <div key={item} className="skeleton-shimmer h-56 rounded-2xl" />)}
         </div>
       ) : jobs.length > 0 ? (
@@ -286,7 +300,7 @@ export function InternshipsPage() {
       ) : !loading && jobs.length === 0 && errors.length > 0 ? (
         <div className="surface-card p-8 text-center">
           <AlertCircle className="mx-auto h-9 w-9 text-amber-500" aria-hidden="true" />
-          <h2 className="mt-3 text-sm font-semibold text-slate-800">Job listings are temporarily unavailable</h2>
+          <h2 className="mt-3 text-sm font-semibold text-slate-800">{listingLabel} listings are temporarily unavailable</h2>
           <p className="mt-1 text-xs text-slate-500">The employer feeds could not be reached. Please try again.</p>
           <button
             type="button"
@@ -299,13 +313,13 @@ export function InternshipsPage() {
       ) : !loading && jobs.length === 0 && errors.length === 0 ? (
         <div className="surface-card p-8 text-center">
           <Briefcase className="mx-auto h-9 w-9 text-slate-300" aria-hidden="true" />
-          <h2 className="mt-3 text-sm font-semibold text-slate-800">No open roles found right now</h2>
+          <h2 className="mt-3 text-sm font-semibold text-slate-800">No open {listingLabelLower}s found right now</h2>
           <p className="mt-1 text-xs text-slate-500">Try refreshing later; employer listings change frequently.</p>
         </div>
       ) : !loading ? (
         <div className="surface-card p-8 text-center">
           <Search className="mx-auto h-9 w-9 text-slate-300" aria-hidden="true" />
-          <h2 className="mt-3 text-sm font-semibold text-slate-800">No matching jobs</h2>
+          <h2 className="mt-3 text-sm font-semibold text-slate-800">No matching {listingLabelLower}s</h2>
           <p className="mt-1 text-xs text-slate-500">Adjust your search or location filter to see more listings.</p>
         </div>
       ) : null}

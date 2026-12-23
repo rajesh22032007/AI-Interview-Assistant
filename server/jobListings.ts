@@ -22,6 +22,8 @@ export interface JobListingsResult {
   pageSize: number;
 }
 
+export type ListingType = 'job' | 'internship';
+
 interface FeedData {
   jobs: LiveJob[];
   errors: string[];
@@ -140,15 +142,19 @@ async function getFeed(fetcher: typeof fetch, forceRefresh: boolean): Promise<Fe
 
 export async function fetchJobListings(
   profile: JobProfile,
-  options: { search?: string; page?: number; forceRefresh?: boolean } = {},
+  options: { search?: string; page?: number; forceRefresh?: boolean; listingType?: ListingType } = {},
   fetcher: typeof fetch = fetch
 ): Promise<JobListingsResult> {
   const feed = await getFeed(fetcher, Boolean(options.forceRefresh));
   const search = (options.search || '').trim().toLowerCase();
   const location = profile.location.trim().toLowerCase();
+  const listingType = options.listingType || 'job';
+  const internshipPattern = /\b(intern|internship|interns|trainee|graduate)\b/i;
 
   const matchingJobs = feed.jobs
     .filter((job) => {
+      const isInternship = internshipPattern.test(`${job.title} ${job.description}`);
+      if (listingType === 'internship' ? !isInternship : isInternship) return false;
       if (location && !job.location.toLowerCase().includes(location)) return false;
       if (!search) return true;
       return `${job.title} ${job.company} ${job.location} ${job.description}`

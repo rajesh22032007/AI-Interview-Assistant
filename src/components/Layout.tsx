@@ -10,6 +10,7 @@ import {
   Wifi,
   ShieldCheck,
   Briefcase,
+  GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -62,7 +63,8 @@ export function Layout({ children }: { children: ReactNode }) {
           { to: '/', label: 'Dashboard', icon: LayoutDashboard },
           { to: '/setup', label: 'New Practice', icon: Sparkles },
           { to: '/history', label: 'History', icon: History },
-          { to: '/internships', label: 'Job Board', icon: Briefcase },
+          { to: '/jobs', label: 'Jobs', icon: Briefcase },
+          { to: '/internships', label: 'Internships', icon: GraduationCap },
         ];
 
   return (

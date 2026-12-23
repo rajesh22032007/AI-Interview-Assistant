@@ -21,6 +21,10 @@ jobsRouter.get('/', requireAuth, requireRole('SEEKER'), async (req, res, next) =
     const page = /^\d{1,4}$/.test(pageText) ? Number(pageText) : 0;
     const refreshValue = req.query.refresh;
     const forceRefresh = refreshValue === '1';
+    const listingTypeValue = req.query.listingType;
+    const listingTypeText =
+      listingTypeValue === undefined ? 'job' : typeof listingTypeValue === 'string' ? listingTypeValue : '';
+    const listingType = listingTypeText === 'internship' ? 'internship' : 'job';
 
     if (
       role === null ||
@@ -28,6 +32,7 @@ jobsRouter.get('/', requireAuth, requireRole('SEEKER'), async (req, res, next) =
       skills === null ||
       search === null ||
       page < 1 ||
+      (listingTypeText !== 'job' && listingTypeText !== 'internship') ||
       (refreshValue !== undefined && refreshValue !== '0' && refreshValue !== '1')
     ) {
       res.status(400).json({ error: 'Job search preferences or page number are invalid.' });
@@ -36,7 +41,7 @@ jobsRouter.get('/', requireAuth, requireRole('SEEKER'), async (req, res, next) =
 
     const listings = await fetchJobListings(
       { role, location, skills },
-      { search, page, forceRefresh }
+      { search, page, forceRefresh, listingType }
     );
     res.setHeader('Cache-Control', 'no-store');
     res.json(listings);

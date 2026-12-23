@@ -10,7 +10,7 @@ import { SessionPage } from './pages/SessionPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { CoachCandidatesPage } from './pages/CoachCandidatesPage';
 import { LiveInterviewPage } from './pages/LiveInterviewPage';
-import { InternshipsPage } from './pages/InternshipsPage';
+import { InternshipsPage, JobsPage } from './pages/InternshipsPage';
 
 export function App() {
   return (
@@ -75,6 +75,16 @@ export function App() {
                 <ProtectedRoute allowedRoles={['SEEKER']}>
                   <Layout>
                     <LiveInterviewPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/jobs"
+              element={
+                <ProtectedRoute allowedRoles={['SEEKER']}>
+                  <Layout>
+                    <JobsPage />
                   </Layout>
                 </ProtectedRoute>
               }

@@ -101,6 +101,46 @@ describe('job board matching', () => {
     expect(result.errors).toEqual(['Stripe job listings could not be loaded.']);
   });
 
+  it('separates internships from regular job listings', async () => {
+    const fetcher: typeof fetch = async (input) => {
+      const board = String(input).match(/boards\/([^/]+)\/jobs/)?.[1] || '';
+      return new Response(JSON.stringify({
+        jobs: [
+          {
+            id: 1,
+            title: 'Software Engineering Intern',
+            location: { name: 'Remote' },
+            absolute_url: `https://boards.greenhouse.io/${board}/jobs/101`,
+            content: 'Summer internship for React and TypeScript.',
+          },
+          {
+            id: 2,
+            title: 'Software Engineer',
+            location: { name: 'Remote' },
+            absolute_url: `https://boards.greenhouse.io/${board}/jobs/102`,
+            content: 'Full-time role with React and TypeScript.',
+          },
+        ],
+      }), { status: 200 });
+    };
+
+    const internships = await fetchJobListings(
+      { role: '', location: '', skills: '' },
+      { listingType: 'internship' },
+      fetcher
+    );
+    const jobs = await fetchJobListings(
+      { role: '', location: '', skills: '' },
+      { listingType: 'job' },
+      fetcher
+    );
+
+    expect(internships.jobs).toHaveLength(4);
+    expect(internships.jobs.every((job) => /intern/i.test(job.title))).toBe(true);
+    expect(jobs.jobs).toHaveLength(4);
+    expect(jobs.jobs.every((job) => !/intern/i.test(job.title))).toBe(true);
+  });
+
   it('paginates large job feeds after applying the profile match', async () => {
     const fetcher: typeof fetch = async (input) => {
       const board = String(input).match(/boards\/([^/]+)\/jobs/)?.[1] || '';
